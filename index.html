@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema Alkinda - Gestão Completa (Nuvem)</title>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="kioskScreen">
+        <div class="header card">
+            <div class="header-left">
+                <img id="headerLogo" src="./logo.jpeg" style="height:46px;object-fit:contain" alt="Logo" />
+                <div class="header-title" id="tituloSistemaKiosk">Sistema de Gestão Alkinda</div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-gestor" onclick="abrirLoginGerente()">
+                    🔒 Acesso Restrito
+                </button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+            <div class="form-group">
+                <label style="font-weight:700; font-size:18px;">
+                    👋 Olá! Por favor, selecione seu nome para começar:
+                </label>
+                <select id="selectFuncionarioKiosk" class="select-funcionario" 
+                        style="width:100%; font-size:16px; padding:12px; margin-top:10px;">
+                    <option value="">Selecione seu nome...</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="dashboardFuncionario" style="display:none; margin-top:12px;">
+            
+            <div class="card" style="margin-bottom: 12px;">
+                <div class="card-title">
+                    🏪 Setor: <span id="meuSetor" style="color:#2F80ED"></span>
+                </div>
+            </div>
+            
+            <div id="botoesAcaoFuncionario" class="grid-botoes">
+                
+                <div class="card" id="cardControlePonto" style="background-color: #f8fbff; grid-column: 1 / -1; margin-bottom: 12px; border: 1px solid #eef5fb;">
+                    <div class="card-title">🕓 Controle de Horário</div>
+                    <p id="statusPonto" style="margin-bottom:10px;">Seu status: <strong style="color:#dc3545;">Não Registrado</strong></p>
+                    <div class="grid-botoes-ponto">
+                        <button class="btn-ponto entrada" onclick="registrarPonto('entrada')">
+                            ▶️ Entrada
+                        </button>
+                        <button class="btn-ponto almoco_saida" onclick="registrarPonto('almoco_saida')">
+                            ⏸️ Saída Almoço
+                        </button>
+                        <button class="btn-ponto almoco_volta" onclick="registrarPonto('almoco_volta')">
+                            ▶️ Volta Almoço
+                        </button>
+                        <button class="btn-ponto saida" onclick="registrarPonto('saida')">
+                            ⏹️ Saída
+                        </button>
+                    </div>
+                    <div id="historicoPontoHoje" style="margin-top:12px; font-size: 13px; color: #435d73;"></div>
+                </div>
+                
+                <button class="btn-acao-grid btn-repositor" onclick="abrirModalReposicao()">
+                    ✅ Registrar Reposição
+                </button>
+                <button class="btn-acao-grid btn-primary" onclick="abrirModalPerda()">
+                    ⚠️ Registrar Perda/Vencido
+                </button>
+                <button class="btn-acao-grid btn-gestor" onclick="registrarFalta()">
+                    🚨 Produto em Falta
+                </button>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+                <div class="card-title">🗓️ Minha Escala Semanal</div>
+                <div id="minhaEscala"></div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+                <div class="card-title">📋 Meus Registros Hoje</div>
+                <div id="minhasReposicoes"></div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+                <div class="card-title">🔔 Meus Alertas de Falta - Feedback do Gestor</div>
+                <div id="minhasFaltasComFeedback"></div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+                <div class="card-title">📢 Informativos</div>
+                <div id="informativosRepositor"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="managerDashboard" style="display:none">
+        
+        <div class="header card">
+            <div class="header-left">
+                <img id="headerLogoGestor" src="./logo.jpeg" style="height:46px;object-fit:contain" alt="Logo" />
+                <div class="header-title" id="tituloSistemaGestor">Painel do Gestor</div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-sair" onclick="sair()">🚪 Sair</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+            <div class="tabs">
+                <button class="tab-link active" onclick="abrirTab(event, 'tabVisaoGeral')">Visão Geral</button>
+                <button class="tab-link" onclick="abrirTab(event, 'tabGestao')">Gestão de Equipe</button>
+                <button class="tab-link" onclick="abrirTab(event, 'tabRelatorios')">Relatórios & Backup</button>
+            </div>
+
+            <div id="tabVisaoGeral" class="tab-content" style="display:block;">
+                <div class="grid" style="margin-bottom:12px">
+                    <div class="stat card">
+                        <div class="card-title">Reposições Hoje</div>
+                        <div class="value" id="totalReposicoes">0</div>
+                    </div>
+                    <div class="stat card">
+                        <div class="card-title">Perdas/Vencidos</div>
+                        <div class="value" id="totalPerdas">0</div>
+                    </div>
+                    <div class="stat card">
+                        <div class="card-title">Setores em Alerta</div>
+                        <div class="value" id="setoresAlerta">0</div>
+                    </div>
+                    <div class="stat card">
+                        <div class="card-title">Equipe Presente</div>
+                        <div class="value" id="totalPresentes">0</div>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-title">🗺️ Mapa de Setores</div>
+                        <div id="mapaSetores"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🔁 Histórico de Ocorrências (Handoff)</div>
+                        <button class="btn btn-primary" onclick="abrirModalHistorico()" style="margin-bottom:10px">✍️ Registrar Novo</button>
+                        <div id="listaHistoricoServicos"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">✅ Equipe Presente Hoje</div>
+                        <div id="listaPresentesHoje" class="item-list" style="max-height: 300px; overflow-y: auto;">
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tabGestao" class="tab-content">
+                <div class="config-menu" style="margin-bottom: 16px;">
+                    <div class="config-menu-item" onclick="abrirModalFuncionarios()">
+                        <div class="icon">🧑‍💼</div>
+                        <div class="title">Gerenciar Funcionários</div>
+                    </div>
+                    <div class="config-menu-item" onclick="abrirModalSetores()">
+                        <div class="icon">🏪</div>
+                        <div class="title">Gerenciar Setores</div>
+                    </div>
+                    <div class="config-menu-item" onclick="abrirModalEscalas()">
+                        <div class="icon">🗓️</div>
+                        <div class="title">Gerenciar Escalas</div>
+                    </div>
+                    <div class="config-menu-item" onclick="abrirModalUsuarios()">
+                        <div class="icon">🔑</div>
+                        <div class="title">Gerenciar Acessos (Login)</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">🕓 Revisão de Ponto</div>
+                    <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap: wrap;">
+                        <input type="date" id="filtroDataPonto" style="padding: 8px;">
+                        <select id="filtroFuncPonto" style="padding: 8px;">
+                            <option value="">Todos os Funcionários</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="carregarRevisaoDePonto()">🔍 Filtrar</button>
+                    </div>
+                    <div id="tabelaRevisaoPonto" style="max-height:400px; overflow-y:auto;">
+                        </div>
+                </div>
+            </div>
+
+            <div id="tabRelatorios" class="tab-content">
+                <div class="card-title">📊 Filtros & Ações</div>
+                <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap; align-items: flex-end;">
+                    <div class="form-group" style="flex:1">
+                        <label>Data</label>
+                        <input type="date" id="filtroData" />
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>Setor</label>
+                        <select id="filtroSetor">
+                            <option value="">Todos os Setores</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="gerarRelatorioPDF()">📄 Gerar PDF</button>
+                    <button class="btn btn-secondary" onclick="limparFiltros()">🔄 Limpar</button>
+                </div>
+
+                <hr style="margin: 20px 0;">
+
+                <div class="card-title">📢 Informativos</div>
+                <button class="btn btn-primary" onclick="abrirModalInformativo()" style="margin-bottom: 10px;">📤 Enviar Novo</button>
+                <div id="listaInformativos"></div>
+
+                <hr style="margin: 20px 0;">
+
+                <div class="card-title">💾 Backup & Restore</div>
+                 <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-repositor" onclick="exportarRelatorioCSV()">📥 CSV</button>
+                    <button class="btn btn-primary" onclick="exportarBackupJSON()">💾 Backup JSON</button>
+                    <button class="btn btn-secondary" onclick="importarBackupJSON()">📤 Restaurar</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="dashboardGestorAntigo" style="display:none">
+            </div>
+    </div>
+
+
+    <div id="loginFormGerente" class="modal" style="display:none; align-items: center; justify-content: center;">
+        <div class="modal-inner card" style="max-width: 400px">
+            <h3>🔒 Acesso Restrito (Gerente)</h3>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input id="loginEmail" type="email" placeholder="Digite seu e-mail de acesso" autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input id="loginPass" type="password" placeholder="Digite sua senha" autocomplete="current-password">
+            </div>
+            <div id="loginError" style="margin-top:12px;padding:10px;background:#fff5f5;border-radius:8px;font-size:12px;color:#dc3545;display:none;border-left:4px solid #dc3545;">
+                Erro: E-mail ou senha incorretos.
+            </div>
+            <div style="display:flex; gap:8px; margin-top: 10px;">
+                <button class="btn btn-gestor" onclick="fazerLogin()">Entrar</button>
+                <button class="btn btn-secondary" onclick="fecharLoginGerente()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="modalReposicao" class="modal">
+    </div>
+<div id="modalPerda" class="modal">
+    </div>
+<div id="modalInformativo" class="modal">
+    </div>
+<div id="modalDetalhesSetor" class="modal">
+    </div>
+<div id="modalConfiguracoes" class="modal">
+    </div>
+<div id="modalFuncionarios" class="modal">
+    </div>
+<div id="modalSetores" class="modal">
+    </div>
+<div id="modalUsuarios" class="modal">
+    </div>
+<div id="modalHistorico" class="modal">
+    </div>
+<div id="modalEscalas" class="modal">
+    </div>
+
+
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>
